@@ -27,6 +27,7 @@ input{font:inherit;flex:1;min-width:0;color:var(--ink);background:#10201a;border
 #kn{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffaa}
 #xyz{position:fixed;top:36px;left:12px;display:none;font:13px/1.35 monospace;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre}
 input[type=color]{flex:0 0 60px;height:44px;padding:2px}select{font:inherit;width:100%;color:var(--ink);background:#10201a;border:2px solid #2f5242;border-radius:12px;padding:10px 12px}
+#vod{position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px));display:none;font-size:24px;padding:8px 14px}
 #ex{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:none}
 #msg{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:22px;text-shadow:0 2px 4px #000;pointer-events:none}
 #pb{position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));display:none;font-size:26px;padding:8px 14px}
@@ -39,6 +40,7 @@ input[type=color]{flex:0 0 60px;height:44px;padding:2px}select{font:inherit;widt
 <canvas id="c"></canvas>
 <div id="hud"><span id="t1"></span><span id="t2"></span><span id="t3"></span></div>
 <div id="xyz"></div>
+<button id="vod">🍶</button>
 <div id="js"><div id="kn"></div></div><button id="ex">Вийти в меню</button><button id="pb">📱</button><div id="ph"><span id="phl">📱 Керування дроном</span><button id="phx">✕</button><button id="pu">▲</button><button id="pd">▼</button></div><div id="msg"></div>
 <div id="m"></div>
 <script src="three.min.js"></script>
@@ -49,7 +51,7 @@ const P=N.map((_,i)=>Math.round(6*Math.pow(1.16,i)));
 const col=i=>new THREE.Color().setHSL((i*0.137)%1,.7,.5);
 const hexc=i=>'#'+col(i).getHexString();
 const isHL=i=>S.hl==2||(S.hl==1&&i%4==1);
-const def={bad:0,nick:'',skin:{shirt:'#d9503f',hat:'#d62828',pants:'#2f3d63',skin:'#f2c9a0'},as:-1,coords:1,adn:1,adm:0,mul:1,money:0,inv:{},cap:20,hl:0,dr:0,ds:0,dg:0,dq:0,gift:0,codes:[]};
+const def={vod:0,bad:0,nick:'',skin:{shirt:'#d9503f',hat:'#d62828',pants:'#2f3d63',skin:'#f2c9a0'},as:-1,coords:1,adn:1,adm:0,mul:1,money:0,inv:{},cap:20,hl:0,dr:0,ds:0,dg:0,dq:0,gift:0,codes:[]};
 let S;try{S=Object.assign({},def,JSON.parse(localStorage.getItem('gryby')||'{}'))}catch(e){S=Object.assign({},def)}
 const save=()=>{try{localStorage.setItem('gryby',JSON.stringify(S))}catch(e){}};
 S.skin=Object.assign({},def.skin,S.skin||{});
@@ -72,10 +74,11 @@ const CODES={
 function redeem(v){const h=hs(v),c=CODES[h];if(!c)return '❌ Невірний код';if(c.adm){S.adm=1;tab=2;save();return '✅ '+c.t}if(c.bad){S.bad=1;tab=3;save();return '✅ '+c.t}if(S.codes.includes(h))return '⚠️ Цей код уже використано';S.codes.push(h);c.f();save();return '✅ '+c.t}
 
 /* ---------- МЕНЮ ---------- */
-function menu(note){$('xyz').style.display='none';
+function menu(note){$('xyz').style.display='none';$('vod').style.display='none';
   $('m').style.display='block';['hud','js','ex','pb'].forEach(i=>$(i).style.display='none');$('ph').style.display='none';
   const val=Object.entries(S.inv).reduce((a,[i,n])=>a+n*P[i],0)*(S.mul||1);
   const items=[
+    {t:'Горілка 🍶',d:`У тебе: ${S.vod}. П'яний: екран крутиться, керування навпаки, гриби кусаються`,c:150,f:()=>S.vod++},
     {t:'Більший кошик',d:`Зараз ${S.cap} грибів, стане ${S.cap+10}`,c:S.cap*25,f:()=>S.cap+=10},
     {t:'Підсвічування ¼ грибів',d:'Світловий стовп над 8 видами грибів',c:800,off:S.hl>=1,f:()=>S.hl=1},
     {t:'Підсвічування всіх грибів',d:'Видно кожен гриб у лісі',c:10000,off:S.hl>=2,f:()=>S.hl=2},
@@ -86,7 +89,7 @@ function menu(note){$('xyz').style.display='none';
     S.dr>0?{t:`Дрон: радіус пошуку (рів. ${S.dg}/8)`,d:`Шукає в радіусі ${20+6*S.dg}, стане ${26+6*S.dg}`,c:600*(S.dg+1),off:S.dg>=8,f:()=>S.dg++}:null,
     S.dr>0?{t:'Дрон: розумний пошук',d:`Спершу летить до найдорожчих грибів`,c:4000,off:S.dq>=1,f:()=>S.dq=1}:null
   ].filter(Boolean);
-  const top=`<h1>Грибна пора</h1><div style="opacity:.9;font-size:14px">❄️ З Новим роком! 🎄 · Версія 4</div><div style="font-size:22px">💰 ${S.money} · 🧺 ${tot()}/${S.cap}</div><div class="tabs"><button id="t0" class="${tab==0?'on':''}">🎮 Гра</button><button id="t1b" class="${tab==1?'on':''}">🔑 Коди</button>${S.adm?`<button id="t2" class="${tab==2?'on':''}">🛠</button>`:''}${S.bad?`<button id="t3" class="${tab==3?'on':''}">🧪</button>`:''}</div>`;
+  const top=`<h1>Грибна пора</h1><div style="opacity:.9;font-size:14px">❄️ З Новим роком! 🎄 · Версія 5</div><div style="font-size:22px">💰 ${S.money} · 🧺 ${tot()}/${S.cap}</div><div class="tabs"><button id="t0" class="${tab==0?'on':''}">🎮 Гра</button><button id="t1b" class="${tab==1?'on':''}">🔑 Коди</button>${S.adm?`<button id="t2" class="${tab==2?'on':''}">🛠</button>`:''}${S.bad?`<button id="t3" class="${tab==3?'on':''}">🧪</button>`:''}</div>`;
   const wt=()=>{$('t0').onclick=()=>{tab=0;menu()};$('t1b').onclick=()=>{tab=1;menu()};if($('t2'))$('t2').onclick=()=>{tab=2;menu()};if($('t3'))$('t3').onclick=()=>{tab=3;menu()}};
   if(tab==3&&S.bad){
     const K=S.skin,sw=(id,k,n)=>`<div class="row" style="align-items:center;margin:6px 0"><span style="flex:1">${n}</span><input type="color" id="${id}" value="${K[k]}"></div>`;
@@ -103,7 +106,7 @@ function menu(note){$('xyz').style.display='none';
   }
   if(tab==2&&S.adm){
     const mx=()=>{S.dr=12;S.ds=10;S.dg=8;S.dq=1;S.dn=3};
-    const A=[['+1 000 💰',()=>S.money+=1000],['+100 000 💰',()=>S.money+=100000],['+10 000 000 💰',()=>S.money+=1e7],['Кошик +50',()=>S.cap+=50],['Кошик 500',()=>S.cap=500],['Підсвітка всіх',()=>S.hl=2],['Дрони: усе на максимум',mx],['+3 дрони',()=>{if(!S.dr)S.dr=1;S.dn=3}],['Очистити кошик',()=>S.inv={}],['Скинути коди',()=>S.codes=[]],['Скинути весь прогрес',()=>{if(confirm('Скинути весь прогрес?')){const a=S.adm;S=Object.assign({},def,{inv:{},codes:[],adm:a,skin:Object.assign({},def.skin)})}}],['Сховати панель',()=>{S.adm=0;tab=0}]];
+    const A=[['+1 000 💰',()=>S.money+=1000],['+100 000 💰',()=>S.money+=100000],['+10 000 000 💰',()=>S.money+=1e7],['Кошик +50',()=>S.cap+=50],['Кошик 500',()=>S.cap=500],['Підсвітка всіх',()=>S.hl=2],['+5 🍶 горілки',()=>S.vod+=5],['Дрони: усе на максимум',mx],['+3 дрони',()=>{if(!S.dr)S.dr=1;S.dn=3}],['Очистити кошик',()=>S.inv={}],['Скинути коди',()=>S.codes=[]],['Скинути весь прогрес',()=>{if(confirm('Скинути весь прогрес?')){const a=S.adm;S=Object.assign({},def,{inv:{},codes:[],adm:a,skin:Object.assign({},def.skin)})}}],['Сховати панель',()=>{S.adm=0;tab=0}]];
     $('m').innerHTML=`${top}${note?`<div class="card">${note}</div>`:''}<div class="card"><b>🛠 Адмін-панель</b><div class="row"><input id="am" type="number" inputmode="numeric" placeholder="Свої гроші (+/−)"><button class="p" id="ab" style="font-size:18px;flex:0 0 auto">Ок</button></div></div><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${A.map((x,k)=>`<button data-a="${k}">${x[0]}</button>`).join('')}</div></div>`;
     wt();$('ab').onclick=()=>{const n=parseInt($('am').value);if(!isNaN(n)){S.money=Math.max(0,S.money+n);save();menu('✅ Гроші змінено на '+n)}};
     document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const x=A[+b.dataset.a];x[1]();save();menu('✅ '+x[0])});return;
@@ -131,6 +134,7 @@ const rs=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeigh
 addEventListener('resize',rs);rs();
 let sc,pl,bots,ms,dr,sun,run=false,dc=false,yaw=0,jx=0,jy=0,carry=[],last=0,idle=0,sv=0;const keys={};
 const W=45,rnd=(a,b)=>a+Math.random()*(b-a),clamp=v=>Math.max(-W,Math.min(W,v));
+let drunk=0,mon=[],mcd=0,bcd=0;
 let CO=[],TR=[],cm=0,dUp=0,dDn=0,TW=[],SN=null,FP=[],fpi=0,fpx=0,fpz=0,fpl=1;
 function anim(o,mv,now){const u=o.userData;if(!u.lg)return;const a=mv?Math.sin(now/120)*.75:0;u.ph=(u.ph||0)+(a-(u.ph||0))*.35;u.lg[0].rotation.x=u.ph;u.lg[1].rotation.x=-u.ph;u.ar[0].rotation.x=-u.ph;u.ar[1].rotation.x=u.ph}
 const blocked=(x,z)=>CO.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]);
@@ -251,9 +255,10 @@ function start(){
   ms=[];for(let k=0;k<35;k++)spawn();
   dr=null;carry=[];dc=false;
   if(S.dn>0){dr=makeDrone();dr.position.set(1,11,1);sc.add(dr)}
+  drunk=0;mon=[];mcd=0;bcd=0;$('c').style.filter='';cam.fov=65;cam.updateProjectionMatrix();
   yaw=0;idle=0;run=true;last=performance.now();$('msg').textContent='';
 }
-function end(){run=false;dc=false;$('ph').style.display='none';carry.forEach(t=>S.inv[t]=(S.inv[t]||0)+1);carry=[];save();const n=bots.map(b=>b.userData.n);menu(`Ти вийшов з лісу. Боти зібрали: ${n.join(', ')}.`)}
+function end(){run=false;drunk=0;$('c').style.filter='';cam.fov=65;cam.updateProjectionMatrix();$('vod').style.display='none';dc=false;$('ph').style.display='none';carry.forEach(t=>S.inv[t]=(S.inv[t]||0)+1);carry=[];save();const n=bots.map(b=>b.userData.n);menu(`Ти вийшов з лісу. Боти зібрали: ${n.join(', ')}.`)}
 $('ex').onclick=()=>{if(run)end()};
 $('pb').onclick=()=>{if(!run||!dr)return;dc=true;$('ph').style.display='block';$('pb').style.display='none';$('ex').style.display='none'};
 const hb=(id,f)=>{const e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();f(1)});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,()=>f(0)))};hb('pu',v=>dUp=v);hb('pd',v=>dDn=v);
@@ -274,6 +279,7 @@ function loop(now){
   requestAnimationFrame(loop);if(!run)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;cm-=dt;
   let ix=jx+(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),iy=jy+(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
+  if(drunk>0){drunk-=dt;if(Math.hypot(ix,iy)>.05){ix=-ix+Math.sin(now/600)*.4-.3;iy=-iy}else{ix=iy=0}}
   const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   const s=Math.sin(yaw),c=Math.cos(yaw),vx=ix*c+iy*s,vz=-ix*s+iy*c;
   if(dc&&dr){const nx=clamp(dr.position.x+vx*DSPD()*1.4*dt),nz=clamp(dr.position.z+vz*DSPD()*1.4*dt),ny=Math.max(.8,Math.min(14,dr.position.y+((dUp||keys[' ']||keys.e?1:0)-(dDn||keys.Shift||keys.q?1:0))*5*dt));if(dHit(nx,ny,nz))crash();else dr.position.set(nx,ny,nz)}
@@ -290,6 +296,13 @@ function loop(now){
   }
   for(const b of bots){const m=nearest(b);anim(b,!!m,now);if(m){b.rotation.y=Math.atan2(m.position.x-b.position.x,m.position.z-b.position.z);if(step(b,m.position.x,m.position.z,3.3,dt)<1){b.userData.n++;take(m);spawn()}}}
   if($('xyz').style.display==='block'){const q=dc&&dr?dr:pl;$('xyz').textContent='📍 X '+q.position.x.toFixed(1)+'  Z '+q.position.z.toFixed(1)+(dc&&dr?'  Y '+dr.position.y.toFixed(1):'')}
+  $('vod').style.display=S.vod>0?'block':'none';$('vod').textContent='🍶 ×'+S.vod;
+  if(drunk>0&&!dc){
+    mcd-=dt;bcd-=dt;
+    if(mon.length<4&&mcd<=0){mcd=4;const a=rnd(0,6.28),m=mk(Math.floor(rnd(0,30)),false);m.position.set(clamp(pl.position.x+Math.cos(a)*14),0,clamp(pl.position.z+Math.sin(a)*14));m.scale.setScalar(1.9);sc.add(m);mon.push(m);$('msg').textContent='🍄 Гриби прокинулись і хочуть їсти тебе!';cm=2}
+    for(const m of mon){const dx=pl.position.x-m.position.x,dz=pl.position.z-m.position.z;m.rotation.y=Math.atan2(dx,dz);step(m,pl.position.x,pl.position.z,3.2,dt);m.position.y=Math.abs(Math.sin(now/110+mon.indexOf(m)))*.3;
+      if(Math.hypot(dx,dz)<1.4&&bcd<=0){bcd=1.3;const ks=Object.keys(S.inv).filter(k=>S.inv[k]>0);if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)];S.inv[k]--;$('msg').textContent='🍄 Гриб тебе вкусив і з\'їв гриб із кошика!'}else{const d=Math.min(S.money,50);S.money-=d;$('msg').textContent='🍄 Гриб тебе вкусив! −'+d+' 💰'}cm=2}}
+  }else if(mon.length){mon.forEach(m=>sc.remove(m));mon=[];if(!dc)$('msg').textContent='Ти протверезів 😮\u200d💨';cm=2}
   if(dr){
     const cp=DCAP(),pd=Math.hypot(pl.position.x-dr.position.x,pl.position.z-dr.position.z);let ty=11;
     if(dc){
@@ -308,6 +321,8 @@ function loop(now){
   const f=dc&&dr?dr:pl;
   cam.position.set(f.position.x+s*(dc?6:7),dc?Math.max(1,f.position.y+2.5):5,f.position.z+c*(dc?6:7));
   cam.lookAt(f.position.x,dc?f.position.y-.5:1,f.position.z);
+  if(drunk>0){const k=Math.min(1,drunk/4);cam.rotateZ(Math.sin(now/800)*.4*k);yaw+=Math.sin(now/1700)*dt*1.6*k;cam.fov=65+Math.sin(now/500)*9*k;cam.updateProjectionMatrix();$('c').style.filter='blur('+(2.2*k).toFixed(1)+'px) hue-rotate('+Math.round(Math.sin(now/900)*40*k)+'deg)'}
+  else if(cam.fov!==65){cam.fov=65;cam.updateProjectionMatrix();$('c').style.filter=''}
   sun.position.set(pl.position.x+18,28,pl.position.z+10);sun.target.position.copy(pl.position);
   if(dr){dr.rotation.z+=((-vx*.25*(dc?1:0))-dr.rotation.z)*.1;dr.rotation.x+=((vz*.25*(dc?1:0))-dr.rotation.x)*.1}
   if(SN){const pa=SN.geometry.attributes.position.array,fx=f.position.x,fz=f.position.z;for(let i=0;i<pa.length;i+=3){pa[i+1]-=(1.6+(i%7)*.12)*dt;pa[i]+=Math.sin(now/900+i)*.25*dt;if(pa[i+1]<0)pa[i+1]=26;if(pa[i]-fx>30)pa[i]-=60;else if(pa[i]-fx<-30)pa[i]+=60;if(pa[i+2]-fz>30)pa[i+2]-=60;else if(pa[i+2]-fz<-30)pa[i+2]+=60}SN.geometry.attributes.position.needsUpdate=true}
@@ -320,12 +335,13 @@ function loop(now){
 requestAnimationFrame(loop);
 
 /* ---------- Керування ---------- */
+$('vod').addEventListener('pointerdown',e=>{e.preventDefault();if(!run||S.vod<1)return;S.vod--;drunk=45;save();$('msg').textContent='🥴 Гик! Світ закрутився...';cm=3});
 addEventListener('keydown',e=>keys[e.key]=true);
 addEventListener('keyup',e=>keys[e.key]=false);
 let jid=null,lid=null,lx=0;const js=$('js'),kn=$('kn');
 js.addEventListener('touchstart',e=>{jid=e.changedTouches[0].identifier;e.preventDefault()},{passive:false});
 function jm(t){const r=js.getBoundingClientRect(),x=(t.clientX-r.left-60)/50,y=(t.clientY-r.top-60)/50,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;kn.style.transform=`translate(${jx*40}px,${jy*40}px)`}
-addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(t.identifier!==jid&&lid===null&&run&&!e.target.closest('#ex,#pb,#ph')){lid=t.identifier;lx=t.clientX}},{passive:true});
+addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(t.identifier!==jid&&lid===null&&run&&!e.target.closest('#ex,#pb,#ph,#vod')){lid=t.identifier;lx=t.clientX}},{passive:true});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===jid)jm(t);else if(t.identifier===lid){yaw-=(t.clientX-lx)*.008;lx=t.clientX}}},{passive:true});
 addEventListener('touchend',e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;jx=jy=0;kn.style.transform=''}if(t.identifier===lid)lid=null}});
 let md=false;addEventListener('mousedown',e=>{if(run&&e.target.id==='c'){md=true;lx=e.clientX}});addEventListener('mouseup',()=>md=false);

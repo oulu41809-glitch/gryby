@@ -27,7 +27,6 @@ input{font:inherit;flex:1;min-width:0;color:var(--ink);background:#10201a;border
 #kn{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffaa}
 #xyz{position:fixed;top:36px;left:12px;display:none;font:13px/1.35 monospace;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre}
 input[type=color]{flex:0 0 60px;height:44px;padding:2px}select{font:inherit;width:100%;color:var(--ink);background:#10201a;border:2px solid #2f5242;border-radius:12px;padding:10px 12px}
-#vod{position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px));display:none;font-size:24px;padding:8px 14px}
 #ex{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:none}
 #msg{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:22px;text-shadow:0 2px 4px #000;pointer-events:none}
 #pb{position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));display:none;font-size:26px;padding:8px 14px}
@@ -40,7 +39,6 @@ input[type=color]{flex:0 0 60px;height:44px;padding:2px}select{font:inherit;widt
 <canvas id="c"></canvas>
 <div id="hud"><span id="t1"></span><span id="t2"></span><span id="t3"></span></div>
 <div id="xyz"></div>
-<button id="vod">🍶</button>
 <div id="js"><div id="kn"></div></div><button id="ex">Вийти в меню</button><button id="pb">📱</button><div id="ph"><span id="phl">📱 Керування дроном</span><button id="phx">✕</button><button id="pu">▲</button><button id="pd">▼</button></div><div id="msg"></div>
 <div id="m"></div>
 <script src="three.min.js"></script>
@@ -51,7 +49,7 @@ const P=N.map((_,i)=>Math.round(6*Math.pow(1.16,i)));
 const col=i=>new THREE.Color().setHSL((i*0.137)%1,.7,.5);
 const hexc=i=>'#'+col(i).getHexString();
 const isHL=i=>S.hl==2||(S.hl==1&&i%4==1);
-const def={vod:0,bad:0,nick:'',skin:{shirt:'#d9503f',hat:'#d62828',pants:'#2f3d63',skin:'#f2c9a0'},as:-1,coords:1,adn:1,adm:0,mul:1,money:0,inv:{},cap:20,hl:0,dr:0,ds:0,dg:0,dq:0,gift:0,codes:[]};
+const def={bad:0,nick:'',skin:{shirt:'#d9503f',hat:'#d62828',pants:'#2f3d63',skin:'#f2c9a0'},as:-1,coords:1,adn:1,adm:0,mul:1,money:0,inv:{},cap:20,hl:0,dr:0,ds:0,dg:0,dq:0,gift:0,codes:[]};
 let S;try{S=Object.assign({},def,JSON.parse(localStorage.getItem('gryby')||'{}'))}catch(e){S=Object.assign({},def)}
 const save=()=>{try{localStorage.setItem('gryby',JSON.stringify(S))}catch(e){}};
 S.skin=Object.assign({},def.skin,S.skin||{});
@@ -74,11 +72,10 @@ const CODES={
 function redeem(v){const h=hs(v),c=CODES[h];if(!c)return '❌ Невірний код';if(c.adm){S.adm=1;tab=2;save();return '✅ '+c.t}if(c.bad){S.bad=1;tab=3;save();return '✅ '+c.t}if(S.codes.includes(h))return '⚠️ Цей код уже використано';S.codes.push(h);c.f();save();return '✅ '+c.t}
 
 /* ---------- МЕНЮ ---------- */
-function menu(note){$('xyz').style.display='none';$('vod').style.display='none';
+function menu(note){$('xyz').style.display='none';
   $('m').style.display='block';['hud','js','ex','pb'].forEach(i=>$(i).style.display='none');$('ph').style.display='none';
   const val=Object.entries(S.inv).reduce((a,[i,n])=>a+n*P[i],0)*(S.mul||1);
   const items=[
-    {t:'Горілка 🍶',d:`У тебе: ${S.vod}. П'яний: екран крутиться, керування навпаки, гриби кусаються`,c:150,f:()=>S.vod++},
     {t:'Більший кошик',d:`Зараз ${S.cap} грибів, стане ${S.cap+10}`,c:S.cap*25,f:()=>S.cap+=10},
     {t:'Підсвічування ¼ грибів',d:'Світловий стовп над 8 видами грибів',c:800,off:S.hl>=1,f:()=>S.hl=1},
     {t:'Підсвічування всіх грибів',d:'Видно кожен гриб у лісі',c:10000,off:S.hl>=2,f:()=>S.hl=2},
@@ -106,7 +103,7 @@ function menu(note){$('xyz').style.display='none';$('vod').style.display='none';
   }
   if(tab==2&&S.adm){
     const mx=()=>{S.dr=12;S.ds=10;S.dg=8;S.dq=1;S.dn=3};
-    const A=[['+1 000 💰',()=>S.money+=1000],['+100 000 💰',()=>S.money+=100000],['+10 000 000 💰',()=>S.money+=1e7],['Кошик +50',()=>S.cap+=50],['Кошик 500',()=>S.cap=500],['Підсвітка всіх',()=>S.hl=2],['+5 🍶 горілки',()=>S.vod+=5],['Дрони: усе на максимум',mx],['+3 дрони',()=>{if(!S.dr)S.dr=1;S.dn=3}],['Очистити кошик',()=>S.inv={}],['Скинути коди',()=>S.codes=[]],['Скинути весь прогрес',()=>{if(confirm('Скинути весь прогрес?')){const a=S.adm;S=Object.assign({},def,{inv:{},codes:[],adm:a,skin:Object.assign({},def.skin)})}}],['Сховати панель',()=>{S.adm=0;tab=0}]];
+    const A=[['+1 000 💰',()=>S.money+=1000],['+100 000 💰',()=>S.money+=100000],['+10 000 000 💰',()=>S.money+=1e7],['Кошик +50',()=>S.cap+=50],['Кошик 500',()=>S.cap=500],['Підсвітка всіх',()=>S.hl=2],['Дрони: усе на максимум',mx],['+3 дрони',()=>{if(!S.dr)S.dr=1;S.dn=3}],['Очистити кошик',()=>S.inv={}],['Скинути коди',()=>S.codes=[]],['Скинути весь прогрес',()=>{if(confirm('Скинути весь прогрес?')){const a=S.adm;S=Object.assign({},def,{inv:{},codes:[],adm:a,skin:Object.assign({},def.skin)})}}],['Сховати панель',()=>{S.adm=0;tab=0}]];
     $('m').innerHTML=`${top}${note?`<div class="card">${note}</div>`:''}<div class="card"><b>🛠 Адмін-панель</b><div class="row"><input id="am" type="number" inputmode="numeric" placeholder="Свої гроші (+/−)"><button class="p" id="ab" style="font-size:18px;flex:0 0 auto">Ок</button></div></div><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${A.map((x,k)=>`<button data-a="${k}">${x[0]}</button>`).join('')}</div></div>`;
     wt();$('ab').onclick=()=>{const n=parseInt($('am').value);if(!isNaN(n)){S.money=Math.max(0,S.money+n);save();menu('✅ Гроші змінено на '+n)}};
     document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const x=A[+b.dataset.a];x[1]();save();menu('✅ '+x[0])});return;
@@ -134,7 +131,7 @@ const rs=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeigh
 addEventListener('resize',rs);rs();
 let sc,pl,bots,ms,dr,sun,run=false,dc=false,yaw=0,jx=0,jy=0,carry=[],last=0,idle=0,sv=0;const keys={};
 const W=45,rnd=(a,b)=>a+Math.random()*(b-a),clamp=v=>Math.max(-W,Math.min(W,v));
-let drunk=0,mon=[],mcd=0,bcd=0;
+let drunk=0,mon=[],mcd=0,bcd=0,bots2=[],bq=[];
 let CO=[],TR=[],cm=0,dUp=0,dDn=0,TW=[],SN=null,FP=[],fpi=0,fpx=0,fpz=0,fpl=1;
 function anim(o,mv,now){const u=o.userData;if(!u.lg)return;const a=mv?Math.sin(now/120)*.75:0;u.ph=(u.ph||0)+(a-(u.ph||0))*.35;u.lg[0].rotation.x=u.ph;u.lg[1].rotation.x=-u.ph;u.ar[0].rotation.x=-u.ph;u.ar[1].rotation.x=u.ph}
 const blocked=(x,z)=>CO.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]);
@@ -195,6 +192,17 @@ function makeDrone(){
   for(const [x,z] of[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]]){const r=new THREE.Mesh(new THREE.BoxGeometry(.6,.02,.07),LM(0x111111));r.position.set(x,.16,z);g.add(r);g.userData.r.push(r)}
   g.traverse(o=>o.castShadow=true);return g;
 }
+function makeBottle(){const g=new THREE.Group();
+  const gl=new THREE.MeshLambertMaterial({color:0x2f9a55,emissive:0x0d3a1c});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.5,12),gl);b.position.y=.25;g.add(b);
+  const nk=new THREE.Mesh(new THREE.CylinderGeometry(.06,.16,.22,12),gl);nk.position.y=.6;g.add(nk);
+  const nn=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.14,10),gl);nn.position.y=.78;g.add(nn);
+  const cp=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.05,10),LM(0xe8e8e8));cp.position.y=.87;g.add(cp);
+  const lb=new THREE.Mesh(new THREE.CylinderGeometry(.195,.195,.2,12),LM(0xf4f1e6));lb.position.y=.25;g.add(lb);
+  g.traverse(o=>o.castShadow=true);return g}
+function putBottle(){for(let t=0;t<40;t++){const T=TR[Math.floor(Math.random()*TR.length)],a=rnd(0,6.28),d=.5*T[2]+.9;const x=T[0]+Math.cos(a)*d,z=T[1]+Math.sin(a)*d;
+  if(Math.abs(x)>W||Math.abs(z)>W||blocked(x,z)||Math.hypot(x-pl.position.x,z-pl.position.z)<8)continue;
+  const g=makeBottle();g.position.set(x,0,z);g.rotation.y=rnd(0,6.28);g.rotation.z=rnd(-.15,.15);sc.add(g);bots2.push(g);return}}
 function spawn(){
   const i=Math.min(29,Math.floor(Math.pow(Math.random(),1.7)*30));
   const m=mk(i,isHL(i));m.position.set(rnd(-W,W),0,rnd(-W,W));m.userData.t=i;sc.add(m);ms.push(m);
@@ -255,10 +263,11 @@ function start(){
   ms=[];for(let k=0;k<35;k++)spawn();
   dr=null;carry=[];dc=false;
   if(S.dn>0){dr=makeDrone();dr.position.set(1,11,1);sc.add(dr)}
-  drunk=0;mon=[];mcd=0;bcd=0;$('c').style.filter='';cam.fov=65;cam.updateProjectionMatrix();
+  bots2=[];bq=[];drunk=0;mon=[];mcd=0;bcd=0;$('c').style.filter='';cam.fov=65;cam.updateProjectionMatrix();
+  putBottle();putBottle();
   yaw=0;idle=0;run=true;last=performance.now();$('msg').textContent='';
 }
-function end(){run=false;drunk=0;$('c').style.filter='';cam.fov=65;cam.updateProjectionMatrix();$('vod').style.display='none';dc=false;$('ph').style.display='none';carry.forEach(t=>S.inv[t]=(S.inv[t]||0)+1);carry=[];save();const n=bots.map(b=>b.userData.n);menu(`Ти вийшов з лісу. Боти зібрали: ${n.join(', ')}.`)}
+function end(){run=false;drunk=0;$('c').style.filter='';cam.fov=65;cam.updateProjectionMatrix();dc=false;$('ph').style.display='none';carry.forEach(t=>S.inv[t]=(S.inv[t]||0)+1);carry=[];save();const n=bots.map(b=>b.userData.n);menu(`Ти вийшов з лісу. Боти зібрали: ${n.join(', ')}.`)}
 $('ex').onclick=()=>{if(run)end()};
 $('pb').onclick=()=>{if(!run||!dr)return;dc=true;$('ph').style.display='block';$('pb').style.display='none';$('ex').style.display='none'};
 const hb=(id,f)=>{const e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();f(1)});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,()=>f(0)))};hb('pu',v=>dUp=v);hb('pd',v=>dDn=v);
@@ -296,7 +305,10 @@ function loop(now){
   }
   for(const b of bots){const m=nearest(b);anim(b,!!m,now);if(m){b.rotation.y=Math.atan2(m.position.x-b.position.x,m.position.z-b.position.z);if(step(b,m.position.x,m.position.z,3.3,dt)<1){b.userData.n++;take(m);spawn()}}}
   if($('xyz').style.display==='block'){const q=dc&&dr?dr:pl;$('xyz').textContent='📍 X '+q.position.x.toFixed(1)+'  Z '+q.position.z.toFixed(1)+(dc&&dr?'  Y '+dr.position.y.toFixed(1):'')}
-  $('vod').style.display=S.vod>0?'block':'none';$('vod').textContent='🍶 ×'+S.vod;
+  for(const g of [...bots2]){g.rotation.y+=dt*.8;g.children[0].parent.position.y=.06+Math.sin(now/400+g.id)*.04;
+    if(!dc&&Math.hypot(g.position.x-pl.position.x,g.position.z-pl.position.z)<1.1){sc.remove(g);bots2.splice(bots2.indexOf(g),1);bq.push(7);
+      if(Math.random()<.1){S.money+=40000;save();$('msg').textContent='🍾 Пляшка з подарунком! +40 000 💰'}else{drunk=45;mcd=3;$('msg').textContent='🥴 Ти випадково випив горілки... Світ закрутився';}cm=3}}
+  for(let i=bq.length-1;i>=0;i--){bq[i]-=dt;if(bq[i]<=0){bq.splice(i,1);putBottle()}}
   if(drunk>0&&!dc){
     mcd-=dt;bcd-=dt;
     if(mon.length<4&&mcd<=0){mcd=4;const a=rnd(0,6.28),m=mk(Math.floor(rnd(0,30)),false);m.position.set(clamp(pl.position.x+Math.cos(a)*14),0,clamp(pl.position.z+Math.sin(a)*14));m.scale.setScalar(1.9);sc.add(m);mon.push(m);$('msg').textContent='🍄 Гриби прокинулись і хочуть їсти тебе!';cm=2}
@@ -335,13 +347,12 @@ function loop(now){
 requestAnimationFrame(loop);
 
 /* ---------- Керування ---------- */
-$('vod').addEventListener('pointerdown',e=>{e.preventDefault();if(!run||S.vod<1)return;S.vod--;drunk=45;save();$('msg').textContent='🥴 Гик! Світ закрутився...';cm=3});
 addEventListener('keydown',e=>keys[e.key]=true);
 addEventListener('keyup',e=>keys[e.key]=false);
 let jid=null,lid=null,lx=0;const js=$('js'),kn=$('kn');
 js.addEventListener('touchstart',e=>{jid=e.changedTouches[0].identifier;e.preventDefault()},{passive:false});
 function jm(t){const r=js.getBoundingClientRect(),x=(t.clientX-r.left-60)/50,y=(t.clientY-r.top-60)/50,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;kn.style.transform=`translate(${jx*40}px,${jy*40}px)`}
-addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(t.identifier!==jid&&lid===null&&run&&!e.target.closest('#ex,#pb,#ph,#vod')){lid=t.identifier;lx=t.clientX}},{passive:true});
+addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(t.identifier!==jid&&lid===null&&run&&!e.target.closest('#ex,#pb,#ph')){lid=t.identifier;lx=t.clientX}},{passive:true});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===jid)jm(t);else if(t.identifier===lid){yaw-=(t.clientX-lx)*.008;lx=t.clientX}}},{passive:true});
 addEventListener('touchend',e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;jx=jy=0;kn.style.transform=''}if(t.identifier===lid)lid=null}});
 let md=false;addEventListener('mousedown',e=>{if(run&&e.target.id==='c'){md=true;lx=e.clientX}});addEventListener('mouseup',()=>md=false);
